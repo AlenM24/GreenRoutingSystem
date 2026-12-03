@@ -1,0 +1,11 @@
+@GreenRouting.Api_HostAddress = https://localhost:7065
+
+### Schedule an Intelligent Green Task
+POST {{GreenRouting.Api_HostAddress}}/api/tasks/schedule
+Content-Type: application/json
+
+{
+  "clientName": "UK Tech Enterprise",
+  "taskType": "DatabaseBackup",
+  "dataSizeInGB": 510
+}

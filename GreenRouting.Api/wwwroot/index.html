@@ -1,0 +1,446 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenRouting | CleanTech Enterprise Dashboard</title>
+    <style>
+        body {
+            background-color: #f3f7f5;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #2d3748;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            padding: 20px 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-refresh {
+            background: #ffffff;
+            color: #1b5e20;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+            .btn-refresh:hover {
+                background: #e8f5e9;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+
+            .metric-card:hover {
+                transform: translateY(-2px);
+            }
+
+        .metric-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #718096;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .metric-val {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #2e7d32;
+            line-height: 1;
+        }
+
+        .metric-unit {
+            font-size: 1.2rem;
+            color: #4a5568;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .visuals-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            color: #1b5e20;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 14px 18px;
+            font-weight: 700;
+            color: #4a5568;
+            border-bottom: 2px solid #edf2f7;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.95rem;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .job-id {
+            font-weight: 700;
+            color: #718096;
+        }
+
+        .execution-time {
+            color: #2f855a;
+            font-weight: 700;
+        }
+
+        .badge {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        code {
+            background: #edf2f7;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            color: #b83280;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">🌱 GreenRouting Intelligent CleanTech Engine</div>
+        <button class="btn-refresh" onclick="refreshDashboardData()">🔄 Sync Ecosystem Data</button>
+    </div>
+
+    <div class="container">
+        <!-- Top Metrics Row -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-title">Total Carbon-Optimized Jobs</div>
+                <div class="metric-val" id="totalJobs">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Cumulative CO₂ Saved Allocation</div>
+                <div class="metric-val"><span id="totalSavings">0</span><span class="metric-unit">grams</span></div>
+            </div>
+        </div>
+
+        <!-- Static Peak vs Valley Forecast Matrix -->
+        <div class="visuals-grid">
+            <div class="chart-card">
+                <div class="section-title">📊 Live UK National Grid Carbon Intensity Forecast Matrix</div>
+                <div style="display: flex; justify-content: space-around; align-items: flex-end; height: 180px; padding: 20px 10px; background: #fafbfc; border-radius: 12px; border: 1px dashed #cbd5e0; margin-bottom: 25px;">
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 14%;">
+                        <span style="font-size: 0.8rem; font-weight: 700; color: #e53e3e; margin-bottom: 6px;">230g</span>
+                        <div style="background: linear-gradient(to top, #feb2b2, #f56565); width: 100%; height: 130px; border-radius: 6px 6px 0 0;"></div>
+                        <span style="font-size: 0.75rem; color: #718096; margin-top: 8px; font-weight: 600;">18:00 Peak</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 14%;">
+                        <span style="font-size: 0.8rem; font-weight: 600; color: #dd6b20; margin-bottom: 6px;">185g</span>
+                        <div style="background: linear-gradient(to top, #fbd38d, #ed8936); width: 100%; height: 100px; border-radius: 6px 6px 0 0;"></div>
+                        <span style="font-size: 0.75rem; color: #718096; margin-top: 8px;">21:00 Mid</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 14%;">
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #2f855a; margin-bottom: 6px;">150g</span>
+                        <div style="background: linear-gradient(to top, #c6f6d5, #48bb78); width: 100%; height: 75px; border-radius: 6px 6px 0 0; border: 2px solid #276749;"></div>
+                        <span style="font-size: 0.75rem; color: #22543d; margin-top: 8px; font-weight: 700;">00:03 Slot</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 14%;">
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #2f855a; margin-bottom: 6px;">142g</span>
+                        <div style="background: linear-gradient(to top, #c6f6d5, #48bb78); width: 100%; height: 70px; border-radius: 6px 6px 0 0; border: 2px solid #276749;"></div>
+                        <span style="font-size: 0.75rem; color: #22543d; margin-top: 8px; font-weight: 700;">00:20 Slot</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; width: 14%;">
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #2f855a; margin-bottom: 6px;">145g</span>
+                        <div style="background: linear-gradient(to top, #c6f6d5, #48bb78); width: 100%; height: 72px; border-radius: 6px 6px 0 0; border: 2px solid #276749;"></div>
+                        <span style="font-size: 0.75rem; color: #22543d; margin-top: 8px; font-weight: 700;">00:28 Slot</span>
+                    </div>
+                </div>
+
+                <!-- 📈 Premium Native Real-Time Moving Line Graph Canvas -->
+                <div class="section-title" style="margin-bottom: 12px;">📈 Real-Time Optimization Processing Stream Timeline</div>
+                <div style="background: #ffffff; padding: 15px; border-radius: 12px; border: 1px solid #edf2f7;">
+                    <canvas id="liveLineChart" width="1100" height="200" style="width: 100%; height: 200px; display: block;"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Relational Database Log Ledger Table -->
+        <div class="table-card">
+            <div class="section-title">🗄️ Relational Database Transaction Logs Ledger</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Client Name</th>
+                            <th>Task Type</th>
+                            <th>Data Size</th>
+                            <th>Assigned Green Execution Window</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #a0aec0; padding: 40px; font-weight: 500;">Syncing relational schema ledger...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+                // High-performance custom curved wave chart engine (Plots real-time live database responses)
+                function drawLiveMovingLineChart(tasksList) {
+                    const canvas = document.getElementById('liveLineChart');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+
+                    const width = canvas.width;
+                    const height = canvas.height;
+                    const paddingX = 60;
+                    const paddingY = 40;
+
+                    ctx.clearRect(0, 0, width, height);
+
+                    // 1. Draw Professional Graph Grid Background
+                    ctx.strokeStyle = '#edf2f7';
+                    ctx.lineWidth = 1;
+
+                    const yLines = 5;
+                    for (let i = 0; i <= yLines; i++) {
+                        let y = paddingY + ((height - 2 * paddingY) / yLines) * i;
+                        ctx.beginPath();
+                        ctx.moveTo(paddingX, y);
+                        ctx.lineTo(width - paddingX, y);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#718096';
+                        ctx.font = '10px sans-serif';
+                        ctx.textAlign = 'right';
+                        let labelVal = Math.round(240 - (i * (140 / yLines)));
+                        ctx.fillText(labelVal + "g", paddingX - 10, y + 4);
+                    }
+
+                    // 2. Extract Data Values from PostgreSQL Rows
+                    let points = new Array();
+                    if (!tasksList || tasksList.length === 0) {
+                        // If database is completely empty, draw default starting matrix points
+                        points.push(180); points.push(160); points.push(175); points.push(155); points.push(165); points.push(145);
+                    } else {
+                        const orderedTasks = tasksList.slice().reverse();
+                        orderedTasks.forEach((task) => {
+                            // Back-calculate the true live intensity value recorded at execution time
+                            let trueLiveIntensity = 185 - (task.predictedCarbonSavedGrams / (task.dataSizeInGB * 0.12));
+                            if (isNaN(trueLiveIntensity) || trueLiveIntensity < 40) trueLiveIntensity = 142;
+                            points.push(trueLiveIntensity);
+                        });
+
+                        // Keep the live chart visually padded forward if under 6 items are logged
+                        while (points.length < 6) {
+                            points.push(points[points.length - 1] || 142);
+                        }
+                    }
+
+                    const xRange = width - 2 * paddingX;
+                    const yRange = height - 2 * paddingY;
+                    const minVal = 100;
+                    const maxVal = 240;
+                    const stepX = xRange / (points.length - 1);
+
+                    const pixelCoordinates = points.map((val, index) => {
+                        let x = paddingX + (index * stepX);
+                        let relativeY = (val - minVal) / (maxVal - minVal);
+                        let y = height - paddingY - (relativeY * yRange);
+                        return { x, y, val };
+                    });
+
+                    // 3. Draw the Smooth Spline Curved Filled Wave
+                    if (pixelCoordinates.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(pixelCoordinates[0].x, height - paddingY);
+                        ctx.lineTo(pixelCoordinates[0].x, pixelCoordinates[0].y);
+
+                        for (let i = 0; i < pixelCoordinates.length - 1; i++) {
+                            const p0 = pixelCoordinates[i];
+                            const p1 = pixelCoordinates[i + 1];
+                            const cpX1 = p0.x + (p1.x - p0.x) / 2;
+                            const cpY1 = p0.y;
+                            const cpX2 = p0.x + (p1.x - p0.x) / 2;
+                            const cpY2 = p1.y;
+                            ctx.bezierCurveTo(cpX1, cpY1, cpX2, cpY2, p1.x, p1.y);
+                        }
+
+                        ctx.lineTo(pixelCoordinates[pixelCoordinates.length - 1].x, height - paddingY);
+                        ctx.closePath();
+
+                        let fillGradient = ctx.createLinearGradient(0, paddingY, 0, height - paddingY);
+                        fillGradient.addColorStop(0, 'rgba(229, 62, 62, 0.38)');    // Brighter Green High Pollution Threshold Alert
+                        fillGradient.addColorStop(0.3, 'rgba(237, 137, 54, 0.20)');  // Amber Warning Transition
+                        fillGradient.addColorStop(0.6, 'rgba(72, 187, 120, 0.35)');  // Clean Green Valley Area
+                        fillGradient.addColorStop(1, 'rgba(72, 187, 120, 0.02)');
+                        ctx.fillStyle = fillGradient;
+                        ctx.fill();
+
+                        // Draw thick trend line vector
+                        ctx.beginPath();
+                        ctx.moveTo(pixelCoordinates[0].x, pixelCoordinates[0].y);
+                        for (let i = 0; i < pixelCoordinates.length - 1; i++) {
+                            const p0 = pixelCoordinates[i];
+                            const p1 = pixelCoordinates[i + 1];
+                            const cpX1 = p0.x + (p1.x - p0.x) / 2;
+                            const cpY1 = p0.y;
+                            const cpX2 = p0.x + (p1.x - p0.x) / 2;
+                            const cpY2 = p1.y;
+                            ctx.bezierCurveTo(cpX1, cpY1, cpX2, cpY2, p1.x, p1.y);
+                        }
+                        ctx.strokeStyle = '#2e7d32';
+                        ctx.lineWidth = 4;
+                        ctx.stroke();
+                    }
+
+                    // 4. Draw Anchor Nodes
+                    pixelCoordinates.forEach((pt, index) => {
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, 6, 0, 2 * Math.PI);
+                        ctx.fillStyle = '#1b5e20';
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#2d3748';
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textAlign = 'center';
+
+                        let labelText = (tasksList && tasksList.length > index) ? `Job #${tasksList.slice().reverse()[index].id}` : `T+${index}`;
+                        ctx.fillText(labelText, pt.x, pt.y - 15);
+                    });
+                }
+
+                async function refreshDashboardData() {
+                    try {
+                        const response = await fetch('/api/tasks/metrics');
+                        if (response.ok) {
+                            const data = await response.json();
+
+                            document.getElementById('totalJobs').innerText = data.totalOptimizedJobsCount;
+                            document.getElementById('totalSavings').innerText = data.cumulativeCarbonEmissionsSavedGrams;
+
+                            const tbody = document.getElementById('logsTableBody');
+                            tbody.innerHTML = '';
+
+                            data.recentTransactionsLog.forEach(task => {
+                                const dateStr = new Date(task.optimizedExecutionTime).toLocaleString();
+                                tbody.innerHTML += `
+                                    <tr>
+                                        <td class="job-id">#${task.id}</td>
+                                        <td style="font-weight: 600;">${task.clientName}</td>
+                                        <td><code>${task.taskType}</code></td>
+                                        <td style="font-weight: 500;">${task.dataSizeInGB} GB</td>
+                                        <td class="execution-time">🕒 ${dateStr}</td>
+                                        <td><span class="badge">${task.status}</span></td>
+                                    </tr>
+                                `;
+                            });
+
+                            drawLiveMovingLineChart(data.recentTransactionsLog);
+                        }
+                    } catch (err) {
+                        console.error("Dashboard engine failure:", err);
+                    }
+                }
+                window.onload = refreshDashboardData;
+    </script>
+</body>
+</html>
