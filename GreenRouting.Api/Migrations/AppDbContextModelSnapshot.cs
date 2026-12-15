@@ -30,11 +30,27 @@ namespace GreenRouting.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BaselineCarbonIntensity")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ClientName")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("DataSizeInGB")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DispatchedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GridRegion")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("OptimizedCarbonIntensity")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("OptimizedExecutionTime")
@@ -55,6 +71,13 @@ namespace GreenRouting.Api.Migrations
 
                     b.Property<string>("TaskType")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("WebhookUrl")
                         .HasColumnType("text");
 
                     b.HasKey("Id");

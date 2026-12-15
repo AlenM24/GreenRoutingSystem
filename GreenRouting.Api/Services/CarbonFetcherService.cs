@@ -25,7 +25,7 @@ namespace GreenRouting.Api.Services
             try
             {
                 // Attempt to request live great britain power metrics from national servers
-                var response = await _httpClient.GetAsync("https://carbonintensity.org.uk");
+                var response = await _httpClient.GetAsync("https://api.carbonintensity.org.uk/intensity");
 
                 if (response.IsSuccessStatusCode)
                 {

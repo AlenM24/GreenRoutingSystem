@@ -1,37 +1,51 @@
+using GreenRouting.Api.Data;
+using GreenRouting.Api.Middleware;
+using GreenRouting.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add PostgreSQL Database Service Configuration
-builder.Services.AddDbContext<GreenRouting.Api.Data.AppDbContext>(options =>
-options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-// Add services to the container.
-// Register the Carbon Intensity HTTP Service - Typed HTTP Client factory Abstraction.
-// (Will cause socket exhaustion if not done)
-builder.Services.AddHttpClient<GreenRouting.Api.Services.CarbonFetcherService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Activates the continuous background traffic simulation workflow engine
-builder.Services.AddHostedService<GreenRouting.Api.Services.LiveTrafficSimulator>();
+// Register the Carbon Intensity HTTP Service - Typed HTTP Client Factory Abstraction
+builder.Services.AddHttpClient<CarbonFetcherService>();
+builder.Services.AddHostedService<GreenWindowDispatcherService>();
+
+// Only run synthetic demo traffic in Development (disabled in Production)
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<LiveTrafficSimulator>();
+}
 
 builder.Services.AddControllers();
-
 builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Automatically apply EF Core migrations on startup (essential for Docker/Cloud deployments)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
+
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-// Configures static asset processing maps to serve index.html seamlessly
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// Enforce X-Api-Key + X-Tenant-Id authentication on /api/* endpoints
+app.UseMiddleware<ApiKeyMiddleware>();
+
+
+app.MapHealthChecks("/health");
+app.MapControllers();
 
 app.Run();
